@@ -1,64 +1,77 @@
 let tableHtml = '<table class="table-space" border="1">';
 tableHtml = tableHtml + "<caption>개설과목</caption>";
 
+const tableHeaders = ["과목코드", "과목명", "학점", "요일", "시간", "정원", "신청"];
 
-const headers = [
-  "과목코드", "과목명", "학점",
-  "요일", "시간", "정원", "신청"
+const courses = [
+  {
+    code: "CS101",
+    name: "웹 프로그래밍 기초",
+    credit: 3,
+    day: "월",
+    time: "09:00-12:00",
+    capacity: 30,
+  },
+  {
+    code: "CS102",
+    name: "자바 입문",
+    credit: 3,
+    day: "화",
+    time: "13:00-15:00",
+    capacity: 30,
+  },
+  {
+    code: "DB201",
+    name: "데이터베이스",
+    credit: 2,
+    day: "수",
+    time: "09:00-12:00",
+    capacity: 25,
+  },
+  {
+    code: "CS103",
+    name: "알고리즘 기초",
+    credit: 2,
+    day: "목",
+    time: "13:00-15:00",
+    capacity: 25,
+  },
 ];
-const codes = ["CS101", "CS102", "DB201", "CS103"];
-const names = [
-  "웹 프로그래밍 기초", "자바 입문",
-  "데이터베이스", "알고리즘 기초"
-];
-const credits = [3, 3, 2, 2];
-const days = ["월", "화", "수", "목"];
-const times = ["09:00-12:00", "13:00-15:00"];
-const capacities = [30, 30, 25, 25];
-const link = ['<a href = "https://httpbin.org/get?course=CS101">신청</a>',
-              '<a href = "https://httpbin.org/get?course=CS102">신청</a>',
-              '<a href = "https://httpbin.org/get?course=DB201">신청</a>',
-              '<a href = "https://httpbin.org/get?course=CS103">신청</a>'
-]
 
 
 tableHtml = tableHtml + "<thead><tr>";
-for (let i = 0; i < headers.length; i++) {
-  tableHtml = tableHtml + "<th>" + headers[i] + "</th>";
+for (let i = 0; i < tableHeaders.length; i++) {
+  tableHtml = tableHtml + "<th>" + tableHeaders[i] + "</th>";
 }
 tableHtml = tableHtml + "</tr></thead>";
 
 let total = 0;
 tableHtml = tableHtml + "<tbody>";
-for (let i = 0; i < codes.length; i++) {
+for (let i = 0; i < courses.length; i++) {
   tableHtml = tableHtml + "<tr>";
-  tableHtml = tableHtml + "<td>" + codes[i] + "</td>";
-  tableHtml = tableHtml + '<td style="text-align: center;">' + names[i] + "</td>";
-  tableHtml = tableHtml + '<td style="text-align: center;">' + credits[i] + "</td>";
-  tableHtml = tableHtml + '<td style="text-align: center;">' + days[i] + "</td>";
-
-
+  tableHtml = tableHtml + "<td>" + courses[i].code + "</td>";
+  tableHtml = tableHtml + "<td>" + courses[i].name + "</td>";
+  tableHtml = tableHtml + '<td style="text-align: center;">' + courses[i].credit + "</td>";
+  tableHtml = tableHtml + '<td style="text-align: center;">' + courses[i].day + "</td>";
 
 if (i % 2 === 0) {
-  tableHtml = tableHtml + '<td rowspan = "2">' + times[i / 2] + "</td>";
+  tableHtml = tableHtml + '<td rowspan = "2">' + courses[i].time + "</td>";
 }
 
-  tableHtml = tableHtml + '<td class="num">' + capacities[i] + "</td>";
-    tableHtml = tableHtml + "<td>" + link[i] + "</td>";
+  tableHtml = tableHtml + '<td class="num">' + courses[i].capacity + "</td>";
+
+  tableHtml = tableHtml + '<td><a href="https://httpbin.org/get?course=' + courses[i].code + '">신청</a></td>';
   tableHtml = tableHtml + "</tr>";
-  total = total + credits[i];
 
+  total = total + courses[i].credit;
 }
-
-
-
 
 
 tableHtml = tableHtml + "</tbody>";
 
 tableHtml = tableHtml + '<tfoot><tr><th colspan="2" style="text-align: center;">총 학점</th>';
-tableHtml = tableHtml + '<td class="num">' + total + "</td>";
-tableHtml = tableHtml + '<td colspan="3" style="text-align: center;"></td></tr></tfoot>';
+tableHtml = tableHtml + '<td class="num", style="text-align: center;" >' + total + "</td>";
+tableHtml = tableHtml + '<td colspan="4" style="text-align: center;"></td></tr></tfoot>';
 
 tableHtml = tableHtml + "</table>";
 document.querySelector("#area").innerHTML = tableHtml;
