@@ -58,7 +58,7 @@ if (i % 2 === 0) {
   tableHtml = tableHtml + '<td rowspan = "2">' + courses[i].time + "</td>";
 }
 
-  tableHtml = tableHtml + '<td class="num">' + courses[i].capacity + "</td>";
+  tableHtml = tableHtml + '<td class="num" style="text-align: center;">' + courses[i].capacity + "</td>";
 
   tableHtml = tableHtml + '<td><a href="https://httpbin.org/get?course=' + courses[i].code + '">신청</a></td>';
   tableHtml = tableHtml + "</tr>";
@@ -75,3 +75,6 @@ tableHtml = tableHtml + '<td colspan="4" style="text-align: center;"></td></tr><
 
 tableHtml = tableHtml + "</table>";
 document.querySelector("#area").innerHTML = tableHtml;
+
+const summary = document.querySelector("#summary");
+summary.textContent=`개설 과목 ${courses.length}개 · 총 ${total}학점`
