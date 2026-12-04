@@ -1,0 +1,83 @@
+// 수강신청 v1 (1단계 12일차): 이 파일을 직접 채운다
+// data.js의 courses를 쓴다 (index.html에서 data.js를 먼저 불렀다)
+const state = {cart : []};
+const coursBody = document.querySelector("#course-body");
+
+function renderCourses() {
+    coursBody.innerHTML = courses
+    .map((c) => {
+        const incart = state.cart.includes(c.code);
+        return `<tr>
+            <td>${c.title}</td>
+            <td class="num" style="text-align: right;">${c.credit}</td>
+            <td>${c.day} ${c.start}-${c.end}</td>
+            <td class="num" style="text-align: right;">${c.enrolled}/${c.capacity}</td>
+            <td><button data-code="${c.code}"${incart? "disabled" : ""}>${incart ? "담음" : "담기"}</button></td>
+        </tr>`;
+    })
+    .join("");
+}
+
+const cartList = document.querySelector("#cart-list");
+const cartTotal = document.querySelector("#cart-total");
+
+
+function renderCart() {
+    const picked = courses.filter((c) => state.cart.includes(c.code));
+    cartList.innerHTML = picked.length
+       ? picked.map((c) => `<li>${c.title} (${c.credit}학점) <button data-code="${c.code}">빼기</button></li>`)
+                .join("")
+                        :`<li class="empty">담은 과목이 없습니다</li>`
+                    
+    const total = picked.reduce((sum, c) => sum + c.credit, 0);
+    cartTotal.textContent = `${picked.length}과목 · ${total}학점`
+}
+
+function render() {
+    renderCourses();
+    renderCart();
+}
+
+coursBody.addEventListener("click", (e) =>{
+    const code = e.target.dataset.code;
+    if (!code) return;
+
+    if (state.cart.includes(code)) return;
+
+    const course = courses.find((c) => c.code === code);
+    const isFull = course.enrolled >= course.capacity;
+    
+    if (isFull) {
+    showMessage("정원이 가득 찼습니다: " + course.title, "error");
+    return;
+    }
+    state.cart = [...state.cart, code];
+
+    render();
+
+    showMessage("담았습니다: " + course.title, "ok")
+})
+
+cartList.addEventListener("click", (e) =>{
+    const code = e.target.dataset.code;
+    if (!code) return;
+
+    state.cart = state.cart.filter((x) => x !== code);
+    render();
+})
+const message = document.querySelector("#message");
+
+function showMessage (text, kind) {
+    message.textContent = text;
+    message.classList.remove("ok","error");
+    message.classList.add(kind);
+    setTimeout(() => {
+         message.textContent = "";
+    },2000);
+}
+
+
+
+render();
+
+
