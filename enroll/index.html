@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>수강신청 v1 - 홍길동</title>
+  <title>수강신청 v1 - 이아름</title>
   <link rel="stylesheet" href="css/enroll.css">
 </head>
 <body>
@@ -13,6 +13,7 @@
   <main>
     <section class="panel courses">
       <h2>개설 과목</h2>
+      <p id="countdown"></p>
       <table>
         <thead>
           <tr><th>과목</th>
@@ -30,6 +31,10 @@
       <ul id="cart-list"></ul>
       <p id="cart-total"></p>
       <p id="message"></p>
+      <label class="practice">
+        <input type="checkbox" id="fail-mode">
+        저장 실패 연습
+      </label>
     </section>
   </main>
   <script src="js/data.js"></script>

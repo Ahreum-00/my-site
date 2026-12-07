@@ -23,7 +23,7 @@ const cartTotal = document.querySelector("#cart-total");
 
 
 function renderCart() {
-    const picked = courses.filter((c) => state.cart.includes(c.code));
+    const picked = pickedCourses();
     cartList.innerHTML = picked.length
        ? picked.map((c) => `<li>${c.title} (${c.credit}학점) <button data-code="${c.code}">빼기</button></li>`)
                 .join("")
@@ -53,6 +53,11 @@ coursBody.addEventListener("click", (e) =>{
     }
     state.cart = [...state.cart, code];
 
+    if (sumCredits(pickedCourses()) + course.credit > MAX_CREDIT) {
+        showMessage("18학점 초과입니다.", "error");
+        return;
+    }
+
     render();
 
     showMessage("담았습니다: " + course.title, "ok")
@@ -67,17 +72,32 @@ cartList.addEventListener("click", (e) =>{
 })
 const message = document.querySelector("#message");
 
+let messageId;
 function showMessage (text, kind) {
     message.textContent = text;
     message.classList.remove("ok","error");
     message.classList.add(kind);
-    setTimeout(() => {
+    clearTimeout(messageId);
+    messageId = setTimeout(() => {
          message.textContent = "";
     },2000);
 }
 
-
-
+const MAX_CREDIT = 18;
+const pickedCourses =()=> courses.filter((c) => {return state.cart.includes(c.code);
+});
+const sumCredits = (list) => list.reduce((sum,c) => sum + c.credit,0);
 render();
 
-
+const countdown = countdown.querySelector("#countdown");
+let left = 3;
+countdown.textContent = `신청 시작까지 ${left}초`;
+const countdownId = setInterval(()=> {
+    left = left - 1;
+    if (left > 0) {
+        countdown.textContent = `신청 시작까지 ${left}초`;
+        return;
+    }
+    clearInterval(countdownId);
+    countdown.textContent = "신청이 시작되었습니다";
+})
