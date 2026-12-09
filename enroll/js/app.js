@@ -1,18 +1,28 @@
-// 수강신청 v1 (1단계 12일차): 이 파일을 직접 채운다
 // data.js의 courses를 쓴다 (index.html에서 data.js를 먼저 불렀다)
-const state = {cart : []};
+const SAVE_KEY = "enrollCart";
+const state = {
+    cart: JSON.parse(localStorage.getItem(SAVE_KEY) ?? "[]"),
+};
+
+const save = () => localStorage.setItem(SAVE_KEY,JSON.stringify(state.cart));
+
+
+
 const coursBody = document.querySelector("#course-body");
 
 function renderCourses() {
     coursBody.innerHTML = courses
     .map((c) => {
         const incart = state.cart.includes(c.code);
+        const full = isFull(c);
+        const label = incart ? "담음" : full? "마감" : "담기" ;
+
         return `<tr>
             <td>${c.title}</td>
             <td class="num" style="text-align: right;">${c.credit}</td>
             <td>${c.day} ${c.start}-${c.end}</td>
             <td class="num" style="text-align: right;">${c.enrolled}/${c.capacity}</td>
-            <td><button data-code="${c.code}"${incart? "disabled" : ""}>${incart ? "담음" : "담기"}</button></td>
+            <td><button data-code="${c.code}"${incart || full ? "disabled" : ""}>${label}</button></td>
         </tr>`;
     })
     .join("");
@@ -46,7 +56,7 @@ coursBody.addEventListener("click", (e) =>{
 
     const course = courses.find((c) => c.code === code);
     const isFull = course.enrolled >= course.capacity;
-    
+
     if (isFull) {
     showMessage("정원이 가득 찼습니다: " + course.title, "error");
     return;
@@ -87,11 +97,14 @@ const MAX_CREDIT = 18;
 const pickedCourses =()=> courses.filter((c) => {return state.cart.includes(c.code);
 });
 const sumCredits = (list) => list.reduce((sum,c) => sum + c.credit,0);
+const isFull = (c) => c.enrolled >= c.capacity; 
+
 render();
 
-const countdown = countdown.querySelector("#countdown");
+const countdown = document.querySelector("#countdown");
 let left = 3;
 countdown.textContent = `신청 시작까지 ${left}초`;
+
 const countdownId = setInterval(()=> {
     left = left - 1;
     if (left > 0) {
@@ -101,3 +114,7 @@ const countdownId = setInterval(()=> {
     clearInterval(countdownId);
     countdown.textContent = "신청이 시작되었습니다";
 })
+
+state.cart = [...state.cart, code];
+save();
+render();
