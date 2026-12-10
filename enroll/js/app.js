@@ -1,36 +1,42 @@
 // data.js의 courses를 쓴다 (index.html에서 data.js를 먼저 불렀다)
 const SAVE_KEY = "enrollCart";
+
+// 상태코드
 const state = {
     cart: JSON.parse(localStorage.getItem(SAVE_KEY) ?? "[]"),
+    query: "",  
 };
 
 const save = () => localStorage.setItem(SAVE_KEY,JSON.stringify(state.cart));
-
-
 
 const coursBody = document.querySelector("#course-body");
 
 function renderCourses() {
     coursBody.innerHTML = courses
     .map((c) => {
-        const incart = state.cart.includes(c.code);
+        const inCart = state.cart.includes(c.code);
         const full = isFull(c);
-        const label = incart ? "담음" : full? "마감" : "담기" ;
+        const label = inCart ? "담음" : full? "마감" : "담기" ;
+        const clash = !inCart && clashWith(c);
+        const tag = clash ? `<span class="clash">겹침</span>` : "";
 
         return `<tr>
             <td>${c.title}</td>
             <td class="num" style="text-align: right;">${c.credit}</td>
-            <td>${c.day} ${c.start}-${c.end}</td>
+            <td>${c.day} ${c.start}-${c.end}${tag}</td>
             <td class="num" style="text-align: right;">${c.enrolled}/${c.capacity}</td>
             <td><button data-code="${c.code}"${incart || full ? "disabled" : ""}>${label}</button></td>
         </tr>`;
     })
     .join("");
+    const shown = course.filter((c)=>c.title.includes(state.query));
+    if (shown.length === 0) {
+        coursBody.innerHTML = notice
+    }
 }
 
 const cartList = document.querySelector("#cart-list");
 const cartTotal = document.querySelector("#cart-total");
-
 
 function renderCart() {
     const picked = pickedCourses();
@@ -57,6 +63,21 @@ coursBody.addEventListener("click", (e) =>{
     const course = courses.find((c) => c.code === code);
     const isFull = course.enrolled >= course.capacity;
 
+    const toMinutes = (time) => {
+        const [h, m] = time.split(":").map(number);
+        return h * 60 + m;
+    };
+
+    const isOverlap = (a, b) =>
+        a.day === b.day && toMinutes(a.start) < toMinutes(b.end)
+                        && toMinutes(b.start) < toMinutes(a.end);
+
+    const clashWith = (course) =>
+        pickedCourses()
+    .filter((c) => c.code !== course.code)
+    .find((c) => isOverlap(c,course));
+
+
     if (isFull) {
     showMessage("정원이 가득 찼습니다: " + course.title, "error");
     return;
@@ -65,6 +86,12 @@ coursBody.addEventListener("click", (e) =>{
 
     if (sumCredits(pickedCourses()) + course.credit > MAX_CREDIT) {
         showMessage("18학점 초과입니다.", "error");
+        return;
+    }
+
+    const clash = clashWith(course);
+    if (clash) {
+        showMessage(`시간이 겹칩니다: ${clash.title}`, "error");
         return;
     }
 
