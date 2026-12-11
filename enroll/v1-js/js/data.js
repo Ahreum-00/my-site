@@ -1,6 +1,6 @@
 // 개설 과목 (서버 없이 이 배열이 데이터다. 1단계 12일차)
 // start · end: 시작 · 끝 시간, capacity: 정원, enrolled: 이미 신청한 사람 수
-const courses = [
+export const courses = [
   { code: "CS101", title: "웹 프로그래밍 기초", credit: 3, day: "월", start: "09:00", end: "12:00", capacity: 30, enrolled: 28 },
   { code: "DB201", title: "데이터베이스", credit: 3, day: "월", start: "10:30", end: "12:30", capacity: 25, enrolled: 10 },
   { code: "CS102", title: "자바 입문", credit: 3, day: "화", start: "09:00", end: "12:00", capacity: 30, enrolled: 30 },

@@ -1,5 +1,22 @@
+import { courses } from "./data.js";
+import { isOverlap, byStart } from "./time.js";
+
+const failMode = document.querySelector("#fail-mode");
+const courseBody = document.querySelector("#course-body");
+const cartList = document.querySelector("#cart-list");
+const cartTotal = document.querySelector("#cart-total");
+const message = document.querySelector("#message");
+const countdown = document.querySelector("#countdown");
+
+
+
 // data.js의 courses를 쓴다 (index.html에서 data.js를 먼저 불렀다)
 const SAVE_KEY = "enrollCart";
+
+
+// 개설 과목: 서버(courses.json)에서 받아 온다. 처음에는 빈 배열
+let courses = [];
+
 
 // 상태코드
 const state = {
@@ -9,34 +26,42 @@ const state = {
 
 const save = () => localStorage.setItem(SAVE_KEY,JSON.stringify(state.cart));
 
-const coursBody = document.querySelector("#course-body");
+function saveToServer(cart) {
+  const p = new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (failMode.checked) {
+        reject(new Error("서버에 저장하지 못했습니다"));
+        return;
+      }
+      resolve(cart);
+    }, 1000);
+  });
+  return p;
+}
 
 function renderCourses() {
-    coursBody.innerHTML = courses
+    courseBody.innerHTML = courses
     .map((c) => {
         const inCart = state.cart.includes(c.code);
-        const full = isFull(c);
+        const full = c.enrolled >= c.capacity;
         const label = inCart ? "담음" : full? "마감" : "담기" ;
-        const clash = !inCart && clashWith(c);
-        const tag = clash ? `<span class="clash">겹침</span>` : "";
+      //  const clash = !inCart && clashWith(c);
+      //  const tag = clash ? `<span class="clash">겹침</span>` : "";
 
         return `<tr>
             <td>${c.title}</td>
             <td class="num" style="text-align: right;">${c.credit}</td>
-            <td>${c.day} ${c.start}-${c.end}${tag}</td>
+            <td>${c.day} ${c.start}-${c.end}</td>
             <td class="num" style="text-align: right;">${c.enrolled}/${c.capacity}</td>
-            <td><button data-code="${c.code}"${incart || full ? "disabled" : ""}>${label}</button></td>
+            <td><button data-code="${c.code}"${inCart || full ? "disabled" : ""}>${label}</button></td>
         </tr>`;
     })
     .join("");
-    const shown = course.filter((c)=>c.title.includes(state.query));
+    const shown = courses.filter((c)=>c.title.includes(state.query));
     if (shown.length === 0) {
-        coursBody.innerHTML = notice
+        courseBody.innerHTML = notice
     }
 }
-
-const cartList = document.querySelector("#cart-list");
-const cartTotal = document.querySelector("#cart-total");
 
 function renderCart() {
     const picked = pickedCourses();
@@ -54,7 +79,7 @@ function render() {
     renderCart();
 }
 
-coursBody.addEventListener("click", (e) =>{
+courseBody.addEventListener("click", (e) =>{
     const code = e.target.dataset.code;
     if (!code) return;
 
@@ -63,14 +88,6 @@ coursBody.addEventListener("click", (e) =>{
     const course = courses.find((c) => c.code === code);
     const isFull = course.enrolled >= course.capacity;
 
-    const toMinutes = (time) => {
-        const [h, m] = time.split(":").map(number);
-        return h * 60 + m;
-    };
-
-    const isOverlap = (a, b) =>
-        a.day === b.day && toMinutes(a.start) < toMinutes(b.end)
-                        && toMinutes(b.start) < toMinutes(a.end);
 
     const clashWith = (course) =>
         pickedCourses()
@@ -107,7 +124,7 @@ cartList.addEventListener("click", (e) =>{
     state.cart = state.cart.filter((x) => x !== code);
     render();
 })
-const message = document.querySelector("#message");
+
 
 let messageId;
 function showMessage (text, kind) {
@@ -128,7 +145,6 @@ const isFull = (c) => c.enrolled >= c.capacity;
 
 render();
 
-const countdown = document.querySelector("#countdown");
 let left = 3;
 countdown.textContent = `신청 시작까지 ${left}초`;
 
