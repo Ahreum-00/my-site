@@ -1,12 +1,13 @@
 import { courses } from "./data.js";
 import { isOverlap, byStart } from "./time.js";
 
-const failMode = document.querySelector("#fail-mode");
+
 const courseBody = document.querySelector("#course-body");
 const cartList = document.querySelector("#cart-list");
 const cartTotal = document.querySelector("#cart-total");
 const message = document.querySelector("#message");
 const countdown = document.querySelector("#countdown");
+const failMode = document.querySelector("#fail-mode");
 
 
 
@@ -15,7 +16,7 @@ const SAVE_KEY = "enrollCart";
 
 
 // 개설 과목: 서버(courses.json)에서 받아 온다. 처음에는 빈 배열
-let courses = [];
+//let courses = [];
 
 
 // 상태코드
@@ -158,6 +159,6 @@ const countdownId = setInterval(()=> {
     countdown.textContent = "신청이 시작되었습니다";
 })
 
-state.cart = [...state.cart, code];
+//state.cart = [...state.cart, code];
 save();
 render();
